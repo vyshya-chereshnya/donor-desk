@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donor Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --ink: #1c1b1a;
+      --muted: #6b6863;
+      --line: #e7e4de;
+      --accent: #d9822b;
+      --accent-soft: #fbeedd;
+      --danger: #c8423b;
+      --danger-soft: #fbe9e7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .app { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    h1 { font-size: 22px; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .user-email { color: var(--muted); font-size: 13px; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font: inherit; font-weight: 600; cursor: pointer; transition: background .15s;
+    }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #000; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface); color: var(--ink); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px 20px;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .stat-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line);
+    }
+    .search {
+      flex: 1; max-width: 320px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 10px;
+      font: inherit; background: var(--bg);
+    }
+    .search:focus, .field input:focus {
+      outline: 3px solid var(--accent-soft); border-color: var(--accent);
+    }
+    .count { color: var(--muted); font-size: 13px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--muted); font-weight: 600; text-align: left;
+      padding: 12px 20px; background: #faf9f7;
+    }
+    td {
+      padding: 14px 20px; border-top: 1px solid var(--line);
+      font-size: 14px; vertical-align: middle;
+    }
+    tbody tr:hover td { background: #fcfbf9; }
+
+    .donor { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center; flex-shrink: 0;
+      font-weight: 600; font-size: 13px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .donor-name { font-weight: 600; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--line);
+      font-size: 12px; font-weight: 600;
+    }
+    .muted { color: var(--muted); }
+
+    .actions { text-align: right; white-space: nowrap; }
+    .icon-btn {
+      border: none; background: transparent; padding: 6px 10px;
+      border-radius: 8px; cursor: pointer; font: inherit;
+      font-size: 13px; color: var(--muted);
+    }
+    .icon-btn:hover { background: var(--bg); color: var(--ink); }
+    .icon-btn.delete:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .empty { padding: 48px 20px; text-align: center; color: var(--muted); }
+
+    .auth-screen {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 24px;
+    }
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; width: 100%; max-width: 400px; padding: 32px;
+    }
+    .auth-card .logo { margin-bottom: 20px; }
+    .auth-card h2 { margin: 0 0 6px; font-size: 22px; }
+    .auth-card > p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+    .auth-card .btn { width: 100%; margin-top: 6px; }
+    .auth-switch { margin-top: 18px; text-align: center; font-size: 14px; color: var(--muted); }
+    .link-btn {
+      border: none; background: none; padding: 0; font: inherit;
+      color: var(--accent); font-weight: 600; cursor: pointer;
+    }
+    .auth-message { margin-top: 14px; font-size: 14px; min-height: 1.2em; }
+    .auth-message.error { color: var(--danger); }
+    .auth-message.info { color: var(--muted); }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(28, 27, 26, .35);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 10;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 18px;
+      width: 100%; max-width: 420px; padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 18px; }
+    .modal p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; font: inherit;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-size: 14px; opacity: 0;
+      transition: opacity .25s, transform .25s;
+      pointer-events: none; max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--danger); }
+
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+      header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sign-in screen -->
+  <div class="auth-screen" id="auth-screen" hidden>
+    <form class="auth-card" id="auth-form">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M5 3.5h6.5a8.5 8.5 0 010 17H5z" fill="#fff"/>
+          <path d="M11.5 16.2s-3.4-2.1-4.3-4.2c-.6-1.6.4-3.1 2-3.1.9 0 1.7.5 2.3 1.4.6-.9 1.4-1.4 2.3-1.4 1.6 0 2.6 1.5 2 3.1-.9 2.1-4.3 4.2-4.3 4.2z" fill="#d9822b"/>
+        </svg>
+      </div>
+      <h2 id="auth-title">Welcome back</h2>
+      <p id="auth-subtitle">Sign in with your work email.</p>
+      <div class="field">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" required placeholder="name@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" required minlength="6" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" id="auth-btn">Sign in</button>
+      <div class="auth-message" id="auth-message"></div>
+      <div class="auth-switch">
+        <span id="auth-switch-text">No account yet?</span>
+        <button type="button" class="link-btn" id="auth-switch-btn">Create one</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Main app -->
+  <div class="app" id="app" hidden>
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M5 3.5h6.5a8.5 8.5 0 010 17H5z" fill="#fff"/>
+            <path d="M11.5 16.2s-3.4-2.1-4.3-4.2c-.6-1.6.4-3.1 2-3.1.9 0 1.7.5 2.3 1.4.6-.9 1.4-1.4 2.3-1.4 1.6 0 2.6 1.5 2 3.1-.9 2.1-4.3 4.2-4.3 4.2z" fill="#d9822b"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Donor Desk</h1>
+          <div class="subtitle">Manage the people who support our work</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="user-email" id="user-email"></span>
+        <button class="btn btn-ghost" id="signout-btn">Sign out</button>
+        <button class="btn btn-primary" id="add-btn">+ Add donor</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">Total donors</div>
+        <div class="stat-value" id="stat-total">–</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Countries</div>
+        <div class="stat-value" id="stat-countries">–</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">With email</div>
+        <div class="stat-value" id="stat-email">–</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <input class="search" id="search" placeholder="Search by name, email or country">
+        <span class="count" id="count"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Donor</th>
+            <th class="hide-sm">Email</th>
+            <th>Country</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="donors-body">
+          <tr><td colspan="4" class="empty">Loading donors…</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Add / edit modal -->
+  <div class="overlay" id="form-overlay">
+    <form class="modal" id="donor-form">
+      <h2 id="form-title">Add donor</h2>
+      <p id="form-subtitle">Fill in the donor's details.</p>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" required placeholder="John Smith">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="john@example.com">
+      </div>
+      <div class="field">
+        <label for="country">Country</label>
+        <input id="country" placeholder="UA" maxlength="2">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div class="overlay" id="confirm-overlay">
+    <div class="modal">
+      <h2>Delete donor?</h2>
+      <p id="confirm-text">This can't be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Your API address: only the beginning, up to ".com"
+    const API_URL = "https://z00jj4oyn3.execute-api.eu-north-1.amazonaws.com";
+
+    // Supabase project: URL and publishable key (safe to have in the frontend)
+    const SUPABASE_URL = "https://jwmlubjlurdanyseblne.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_F6-Tdq1YNlBrt8G5jXVpXw_a04qmBIF";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let donors = [];
+    let editingId = null;
+    let deletingId = null;
+    let authMode = "signin";
+
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- helpers ----------
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+
+    function initials(name) {
+      return (name || "?").trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    function showToast(text, isError = false) {
+      const toast = $("toast");
+      toast.textContent = text;
+      toast.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => (toast.className = "toast"), 3000);
+    }
+
+    // ---------- auth ----------
+
+    async function getToken() {
+      const { data } = await sb.auth.getSession();
+      return data.session ? data.session.access_token : null;
+    }
+
+    function showAuth() {
+      $("app").hidden = true;
+      $("auth-screen").hidden = false;
+    }
+
+    function showApp(user) {
+      $("auth-screen").hidden = true;
+      $("app").hidden = false;
+      $("user-email").textContent = user.email;
+      loadDonors();
+    }
+
+    function setAuthMessage(text, type = "info") {
+      const box = $("auth-message");
+      box.textContent = text;
+      box.className = "auth-message " + type;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignin = mode === "signin";
+      $("auth-title").textContent = isSignin ? "Welcome back" : "Create your account";
+      $("auth-subtitle").textContent = isSignin
+        ? "Sign in with your work email."
+        : "Use your work email. We'll send you a confirmation link.";
+      $("auth-btn").textContent = isSignin ? "Sign in" : "Create account";
+      $("auth-switch-text").textContent = isSignin ? "No account yet?" : "Already have an account?";
+      $("auth-switch-btn").textContent = isSignin ? "Create one" : "Sign in";
+      $("auth-password").autocomplete = isSignin ? "current-password" : "new-password";
+      setAuthMessage("");
+    }
+
+    $("auth-switch-btn").addEventListener("click", () => {
+      setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+
+    $("auth-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = $("auth-email").value.trim();
+      const password = $("auth-password").value;
+      const btn = $("auth-btn");
+      btn.disabled = true;
+      setAuthMessage("");
+
+      try {
+        if (authMode === "signin") {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showApp(data.user);
+        } else {
+          const { error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin },
+          });
+          if (error) throw error;
+          setAuthMode("signin");
+          setAuthMessage("Check your inbox and confirm your email, then sign in.");
+        }
+      } catch (error) {
+        setAuthMessage(error.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("signout-btn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      donors = [];
+      showAuth();
+    });
+
+    // ---------- API ----------
+
+    // One function for all requests to the API
+    async function request(method, path, body) {
+      const token = await getToken();
+      const options = { method, headers: {} };
+      if (token) {
+        options.headers["Authorization"] = `Bearer ${token}`;
+      }
+      if (body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+      }
+
+      const response = await fetch(API_URL + path, options);
+      const text = await response.text();
+
+      let data = text;
+      try { data = JSON.parse(text); } catch {}
+
+      if (response.status === 401) {
+        await sb.auth.signOut();
+        showAuth();
+        setAuthMessage("Your session has expired. Please sign in again.", "error");
+      }
+
+      if (!response.ok) {
+        throw new Error(typeof data === "string" ? data : JSON.stringify(data));
+      }
+      return data;
+    }
+
+    // ---------- loading and rendering ----------
+
+    async function loadDonors() {
+      try {
+        const data = await request("GET", "/donors");
+        donors = data.donors || [];
+        render();
+      } catch (error) {
+        $("donors-body").innerHTML =
+          `<tr><td colspan="4" class="empty">Couldn't load donors.</td></tr>`;
+        showToast(error.message, true);
+      }
+    }
+
+    function render() {
+      const query = $("search").value.trim().toLowerCase();
+      const visible = donors.filter((d) =>
+        [d.name, d.email, d.country].some((v) => (v || "").toLowerCase().includes(query))
+      );
+
+      $("stat-total").textContent = donors.length;
+      $("stat-countries").textContent = new Set(donors.map((d) => d.country).filter(Boolean)).size;
+      $("stat-email").textContent = donors.filter((d) => d.email).length;
+      $("count").textContent = `${visible.length} of ${donors.length}`;
+
+      const body = $("donors-body");
+
+      if (visible.length === 0) {
+        const text = donors.length ? "No donors match your search." : "No donors yet. Add the first one!";
+        body.innerHTML = `<tr><td colspan="4" class="empty">${text}</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = visible.map((d) => `
+        <tr>
+          <td>
+            <div class="donor">
+              <div class="avatar">${escapeHtml(initials(d.name))}</div>
+              <div>
+                <div class="donor-name">${escapeHtml(d.name)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="hide-sm">${d.email ? escapeHtml(d.email) : '<span class="muted">—</span>'}</td>
+          <td>${d.country ? `<span class="badge">${escapeHtml(d.country)}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="actions">
+            <button class="icon-btn" data-edit="${d.id}">Edit</button>
+            <button class="icon-btn delete" data-delete="${d.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // ---------- modals ----------
+
+    function openForm(donor = null) {
+      editingId = donor ? donor.id : null;
+      $("form-title").textContent = donor ? "Edit donor" : "Add donor";
+      $("form-subtitle").textContent = donor ? `Update details for ${donor.name}.` : "Fill in the donor's details.";
+      $("name").value = donor?.name ?? "";
+      $("email").value = donor?.email ?? "";
+      $("country").value = donor?.country ?? "";
+      $("form-overlay").classList.add("open");
+      $("name").focus();
+    }
+
+    function openConfirm(donor) {
+      deletingId = donor.id;
+      $("confirm-text").textContent = `${donor.name} will be removed. This can't be undone.`;
+      $("confirm-overlay").classList.add("open");
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".overlay").forEach((o) => o.classList.remove("open"));
+    }
+
+    // ---------- events ----------
+
+    $("add-btn").addEventListener("click", () => openForm());
+    $("search").addEventListener("input", render);
+
+    $("donors-body").addEventListener("click", (event) => {
+      const editId = event.target.dataset.edit;
+      const deleteId = event.target.dataset.delete;
+      const findDonor = (id) => donors.find((d) => String(d.id) === id);
+
+      if (editId) openForm(findDonor(editId));
+      if (deleteId) openConfirm(findDonor(deleteId));
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeModals));
+    document.querySelectorAll(".overlay").forEach((overlay) =>
+      overlay.addEventListener("click", (event) => { if (event.target === overlay) closeModals(); })
+    );
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModals(); });
+
+    $("donor-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        name: $("name").value.trim(),
+        email: $("email").value.trim() || null,
+        country: $("country").value.trim().toUpperCase() || null,
+      };
+
+      const saveBtn = $("save-btn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+
+      try {
+        if (editingId === null) {
+          await request("POST", "/donors", payload);
+          showToast("Donor added");
+        } else {
+          await request("PATCH", `/donor/${editingId}`, payload);
+          showToast("Changes saved");
+        }
+        closeModals();
+        loadDonors();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save";
+      }
+    });
+
+    $("confirm-delete-btn").addEventListener("click", async () => {
+      try {
+        await request("DELETE", `/donor/${deletingId}`);
+        showToast("Donor deleted");
+        closeModals();
+        loadDonors();
+      } catch (error) {
+        closeModals();
+        showToast(error.message, true);
+      }
+    });
+
+    // ---------- start ----------
+
+    async function start() {
+      const { data } = await sb.auth.getSession();
+      if (data.session) {
+        showApp(data.session.user);
+      } else {
+        showAuth();
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>
